@@ -25,9 +25,15 @@ jobs:
           submodules: recursive
 
       - name: Install XRobot
+        shell: bash
         run: |
           git config --global --add safe.directory '*'
-          pip install "xrobot==$(sed -n 's/^xrobot: *//p' Modules/modules.yaml)"
+          pin=$(sed -n 's/^xrobot: *//p' Modules/modules.yaml)
+          if [[ "$pin" =~ ^[0-9a-f]{40}$ ]]; then
+            pip install "git+https://github.com/xrobot-org/XRobot.git@$pin"
+          else
+            pip install "xrobot==$pin"
+          fi
 
       - name: Check the configuration format
         run: xrobot format --check
@@ -58,8 +64,14 @@ jobs:
           git submodule status
 
       - name: Resolve the XRobot modules
+        shell: bash
         run: |
-          pip install "xrobot==$(sed -n 's/^xrobot: *//p' Modules/modules.yaml)"
+          pin=$(sed -n 's/^xrobot: *//p' Modules/modules.yaml)
+          if [[ "$pin" =~ ^[0-9a-f]{40}$ ]]; then
+            pip install "git+https://github.com/xrobot-org/XRobot.git@$pin"
+          else
+            pip install "xrobot==$pin"
+          fi
           xrobot setup --frozen
 
       - name: Configure
@@ -92,8 +104,14 @@ jobs:
           git -C libxr log -1 --format='LibXR master: %H %s'
 
       - name: Resolve the XRobot modules
+        shell: bash
         run: |
-          pip install "xrobot==$(sed -n 's/^xrobot: *//p' Modules/modules.yaml)"
+          pin=$(sed -n 's/^xrobot: *//p' Modules/modules.yaml)
+          if [[ "$pin" =~ ^[0-9a-f]{40}$ ]]; then
+            pip install "git+https://github.com/xrobot-org/XRobot.git@$pin"
+          else
+            pip install "xrobot==$pin"
+          fi
           xrobot setup --frozen
 
       - name: Configure

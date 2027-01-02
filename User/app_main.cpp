@@ -27,8 +27,9 @@ static void OnKeyInterrupt(bool in_isr, std::atomic<uint32_t>* count)
 }
 /* User Code End 1 */
 
-// DMA buffers: HPMGPIO, HPMI2C and HPMPWM need none. The UART and SPI buffers are added
-// together with their drivers.
+// DMA buffers: HPMI2C uses a 64-byte-aligned staging buffer; HPMGPIO and HPMPWM need
+// none. The UART and SPI buffers are added together with their drivers.
+alignas(64) static uint8_t i2c3_buf[64];
 
 extern "C" void app_main(void)
 {
@@ -54,11 +55,11 @@ extern "C" void app_main(void)
   // PWM
   static HPMPWM pwm_gptmr0_ch1(reinterpret_cast<LibXRHpmPwmType*>(BOARD_GPTMR_PWM),
                                BOARD_GPTMR_PWM_CLK_NAME, BOARD_GPTMR_PWM_CHANNEL, 0,
-                               HPMPWM::Polarity::NORMAL);
+                               PWM::Polarity::ACTIVE_HIGH);
   pwm_gptmr0_ch1.SetConfig({1000});
 
   // I2C
-  static HPMI2C i2c3(BOARD_APP_I2C_BASE, BOARD_APP_I2C_CLK_NAME, {100000U});
+  static HPMI2C i2c3(BOARD_APP_I2C_BASE, BOARD_APP_I2C_CLK_NAME, i2c3_buf, {100000U});
 
   // Hardware registration
   XR_REGISTER(LED, LibXR::GPIO);
